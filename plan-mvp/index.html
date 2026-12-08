@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Orientador IESE · Plan MVP</title>
+<meta name="description" content="Plan de desarrollo del MVP del orientador de programas de IESE en ChatGPT y Claude: alcance, especificación, datos, motor de cálculo, arquitectura, plan semanal, backlog, pruebas, publicación y riesgos.">
+<style>
+:root{
+  --ink:#141414; --ink-2:#3d3d3d; --muted:#6b6b6b; --line:#e3e1dc; --paper:#ffffff; --paper-2:#f6f5f2;
+  --accent:#b30000; --accent-soft:#fbeeee; --ok:#1f6b3a; --ok-soft:#eef6f0; --amber:#8a5a00; --amber-soft:#fbf4e6;
+  --code-bg:#16171a; --code-ink:#e8e6e1;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --w: 1040px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 16px}
+@media(min-width:720px){.wrap{padding:0 32px}}
+
+/* barra superior */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.topbar .logo{width:88px;flex:none;color:var(--ink);display:block}
+.topbar nav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;font-family:var(--sans);font-size:13.5px;white-space:nowrap;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{text-decoration:none;color:var(--ink-2);padding:4px 0;border-bottom:2px solid transparent}
+.topbar nav a:hover{color:var(--ink);border-bottom-color:var(--accent)}
+
+/* portada */
+.hero{padding:56px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.08;font-weight:400;letter-spacing:-.01em;margin:14px 0 18px;max-width:17em}
+.hero .sub{font-size:clamp(18px,2.1vw,21px);color:var(--ink-2);max-width:40em;margin:0}
+.summary{margin-top:36px;background:var(--paper-2);padding:24px;display:grid;gap:14px}
+@media(min-width:820px){.summary{grid-template-columns:1fr 1fr;padding:28px 32px;gap:18px 40px}}
+.summary p{margin:0;font-size:16px}
+.summary h2{grid-column:1/-1;margin:0;font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lines{margin-top:28px;display:grid;grid-template-columns:repeat(2,1fr);border-top:2px solid var(--ink)}
+@media(min-width:820px){.lines{grid-template-columns:repeat(4,1fr)}}
+.lines div{padding:14px 14px 4px 0;font-size:24px;line-height:1.2}
+.lines span{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.lines div:last-child{color:var(--accent)}
+.byline{margin-top:28px;display:flex;flex-wrap:wrap;gap:6px 24px;font-family:var(--sans);font-size:13.5px;color:var(--muted)}
+.byline strong{color:var(--ink)}
+
+/* secciones */
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.sec-n{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h2.t{font-size:clamp(26px,3.6vw,36px);line-height:1.15;font-weight:400;margin:8px 0 18px;max-width:22em}
+h3{font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:36px 0 14px}
+h4{font-size:19px;font-weight:400;margin:28px 0 8px}
+.lead{font-size:clamp(17px,1.9vw,19px);color:var(--ink-2);max-width:42em;margin:0 0 8px}
+p{max-width:44em}
+.note{font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:10px}
+
+.facts{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+@media(min-width:640px){.facts{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.facts{grid-template-columns:repeat(3,1fr)}}
+.fact{background:var(--paper);padding:18px 20px;font-size:15.5px;line-height:1.5}
+.fact b{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+
+.tbl{overflow-x:auto;margin-top:18px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th{background:var(--ink);color:#fff;font-family:var(--sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;text-align:left;padding:10px 12px}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fbfaf8}
+td.lab{font-weight:700;white-space:nowrap}
+td.lab small{display:block;font-weight:400;color:var(--muted);white-space:normal;font-family:var(--sans);font-size:12.5px;margin-top:2px}
+table.spiral td{min-width:210px}
+table.spiral td.lab{min-width:170px}
+tr.hl td{background:var(--accent-soft)!important}
+.wk{font-family:var(--sans);font-size:12.5px;color:var(--accent);font-weight:600;display:block;margin-top:6px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+td code{background:var(--paper-2);padding:1px 5px;border-radius:3px}
+
+.box{padding:18px 20px;margin-top:20px;font-size:15.5px;line-height:1.55;border-left:3px solid}
+.box b.k{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.box.adj{background:var(--amber-soft);border-color:var(--amber)} .box.adj b.k{color:var(--amber)}
+.box.dec{background:var(--ok-soft);border-color:var(--ok)} .box.dec b.k{color:var(--ok)}
+.box.out{background:var(--paper-2);border-color:var(--muted)} .box.out b.k{color:var(--muted)}
+.box.tech{background:var(--accent-soft);border-color:var(--accent)} .box.tech b.k{color:var(--accent)}
+.pair{display:grid;gap:0 20px}
+@media(min-width:820px){.pair{grid-template-columns:1.3fr 1fr}}
+
+/* calendario */
+.gantt{min-width:640px;display:grid;grid-template-columns:minmax(230px,2.2fr) repeat(6,1fr);font-family:var(--sans);font-size:13.5px}
+.gantt>div{border-bottom:1px solid var(--line);padding:8px 6px;min-height:36px;display:flex;align-items:center}
+.gantt .h{background:var(--ink);color:#fff;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;justify-content:center;text-align:center;line-height:1.2}
+.gantt .h:first-child{justify-content:flex-start}
+.gantt .c{padding:8px 2px}
+.gantt .c i{display:block;height:14px;width:100%}
+.su i{background:#c9c6bf}.ln i{background:var(--ink)}.ct i{background:var(--amber)}.de i{background:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:14px;height:10px;display:inline-block}
+
+/* arquitectura */
+.arch{display:grid;gap:10px;margin-top:20px;font-family:var(--sans);font-size:14px}
+@media(min-width:900px){.arch{grid-template-columns:1fr auto 1fr auto 1.35fr auto 1fr;align-items:stretch}}
+.node{border:1.5px solid var(--ink);padding:14px 14px 12px;background:var(--paper)}
+.node b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.node ul{margin:0;padding-left:16px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
+.node.core{border-color:var(--accent);box-shadow:4px 4px 0 var(--accent-soft)}
+.node.core b{color:var(--accent)}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;line-height:1}
+.arr::before{content:"↓"}
+@media(min-width:900px){.arr::before{content:"→"}}
+.arch-side{display:grid;gap:10px;margin-top:10px;font-family:var(--sans);font-size:14px}
+@media(min-width:900px){.arch-side{grid-template-columns:1fr 1fr}}
+.node.dash{border-style:dashed}
+
+pre{background:var(--code-bg);color:var(--code-ink);padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;margin:14px 0 0;border-radius:2px;max-width:100%}
+pre .c{color:#8f9096}
+pre .k{color:#ff9e8a}
+pre .s{color:#b5d99c}
+.cols{display:grid;gap:0 32px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}}
+.cols>*,.pair>*,.arch>*{min-width:0}
+ul.check{list-style:none;padding:0;margin:10px 0 0;max-width:46em}
+ul.check li{position:relative;padding:8px 0 8px 26px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.5}
+ul.check li::before{content:"";position:absolute;left:2px;top:15px;width:10px;height:10px;border:1.5px solid var(--accent)}
+.pill{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;padding:2px 8px;margin-right:6px;vertical-align:2px}
+
+footer{padding:40px 0 56px;font-family:var(--sans);font-size:13px;color:var(--muted)}
+footer .logo{width:96px;color:var(--ink);display:block;margin-bottom:14px}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+@media print{.topbar{display:none}section{break-inside:avoid-page}}
+
+.steps{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+@media(min-width:900px){.steps{grid-template-columns:repeat(5,1fr)}}
+.step{background:var(--paper);padding:16px 18px;font-size:15px;line-height:1.5}
+.step b{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+ol.num{max-width:46em;padding-left:22px;margin:10px 0 0}
+ol.num li{padding:6px 0;font-size:15.5px}
+.week{border:1px solid var(--line);margin-top:16px}
+.week.after{border-style:dashed}
+.wk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--line)}
+.wk-h b{font-size:19px;font-weight:400}
+.wk-h em{font-family:var(--sans);font-style:normal;font-size:13px;color:var(--muted)}
+.wk-b{display:grid;gap:0}
+@media(min-width:900px){.wk-b{grid-template-columns:1.25fr 1fr .8fr}}
+.wk-b>div{padding:14px 16px;min-width:0}
+@media(min-width:900px){.wk-b>div+div{border-left:1px solid var(--line)}}
+@media(max-width:899px){.wk-b>div+div{border-top:1px solid var(--line)}}
+.wk-b h5{margin:0 0 6px;font-family:var(--sans);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wk-b ul{margin:0;padding-left:18px;font-size:15px;line-height:1.5}
+.wk-b li{padding:2px 0}
+.gate{background:var(--ok-soft);font-size:15px}
+.gate b{display:block;font-family:var(--sans);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:6px}
+tr.ep td{background:var(--ink)!important;color:#fff;font-family:var(--sans);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 12px}
+table.backlog td:nth-child(4){white-space:nowrap;font-family:var(--sans);font-weight:600;color:var(--accent)}
+table.raci td{text-align:center;font-family:var(--sans);font-weight:600}
+table.raci td.lab{text-align:left;font-family:var(--serif)}
+table.raci th:not(:first-child){text-align:center}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="logo" href="#inicio" aria-label="Inicio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 127.9" role="img" aria-label="ZOOPA" fill="currentColor"> <g> <path d="M126.9,43.9H94V29.7h57.7v14.2L116.1,84h38.1v14.2H91.3V84L126.9,43.9z"/> <path d="M164.6,49.1c1.7-4.5,4.1-8.2,7.1-11.4c3.1-3.1,6.8-5.6,11.1-7.3s9.2-2.6,14.5-2.6s10.3,0.9,14.6,2.6 c4.4,1.7,8.1,4.1,11.2,7.3c3.1,3.1,5.5,6.9,7.1,11.4c1.7,4.5,2.5,9.4,2.5,14.9s-0.8,10.4-2.5,14.8s-4.1,8.2-7.1,11.3 c-3.1,3.1-6.8,5.5-11.2,7.2s-9.2,2.5-14.6,2.5s-10.2-0.8-14.5-2.5s-8-4.1-11.1-7.2s-5.5-6.9-7.1-11.3c-1.7-4.4-2.5-9.3-2.5-14.8 S162.9,53.6,164.6,49.1z M181.7,72c0.5,2.6,1.4,4.9,2.7,7s3,3.7,5.1,5c2.1,1.2,4.8,1.9,7.9,1.9c3.2,0,5.8-0.6,8-1.9 c2.2-1.2,3.9-2.9,5.2-5s2.2-4.4,2.7-7s0.8-5.3,0.8-8c0-2.7-0.3-5.4-0.8-8.1c-0.5-2.6-1.4-5-2.7-7s-3-3.7-5.2-5s-4.8-1.9-8-1.9 s-5.8,0.6-7.9,1.9c-2.1,1.3-3.8,2.9-5.1,5c-1.3,2-2.2,4.4-2.7,7s-0.8,5.3-0.8,8.1C180.9,66.7,181.1,69.4,181.7,72z"/> <path d="M245.4,49.1c1.7-4.5,4.1-8.2,7.1-11.4c3.1-3.1,6.8-5.6,11.1-7.3c4.3-1.7,9.2-2.6,14.5-2.6 c5.4,0,10.2,0.9,14.6,2.6s8.1,4.1,11.2,7.3c3.1,3.1,5.5,6.9,7.1,11.4c1.7,4.5,2.5,9.4,2.5,14.9s-0.8,10.4-2.5,14.8 s-4.1,8.2-7.1,11.3c-3.1,3.1-6.8,5.5-11.2,7.2c-4.4,1.7-9.2,2.5-14.6,2.5s-10.2-0.8-14.5-2.5s-8-4.1-11.1-7.2s-5.5-6.9-7.1-11.3 c-1.7-4.4-2.5-9.3-2.5-14.8S243.7,53.6,245.4,49.1z M262.5,72c0.5,2.6,1.4,4.9,2.7,7c1.3,2.1,3,3.7,5.1,5c2.1,1.2,4.8,1.9,7.9,1.9 s5.8-0.6,8-1.9c2.2-1.2,3.9-2.9,5.2-5c1.3-2.1,2.2-4.4,2.7-7s0.8-5.3,0.8-8c0-2.7-0.3-5.4-0.8-8.1c-0.5-2.6-1.4-5-2.7-7 c-1.3-2-3-3.7-5.2-5s-4.8-1.9-8-1.9s-5.8,0.6-7.9,1.9c-2.1,1.3-3.8,2.9-5.1,5c-1.3,2-2.2,4.4-2.7,7s-0.8,5.3-0.8,8.1 C261.7,66.7,261.9,69.4,262.5,72z"/> <path d="M343.7,29.7v8.7h0.3c2.3-3.7,5.2-6.4,8.7-8.1c3.5-1.7,7.4-2.5,11.6-2.5c5.4,0,10,1,13.9,3s7.1,4.7,9.7,8.1 s4.5,7.3,5.7,11.7c1.2,4.5,1.9,9.1,1.9,14c0,4.6-0.6,9-1.9,13.2c-1.2,4.2-3.1,8-5.6,11.2c-2.5,3.3-5.6,5.9-9.4,7.8 c-3.7,1.9-8.1,2.9-13.2,2.9c-4.2,0-8.1-0.9-11.7-2.6s-6.5-4.3-8.8-7.6h-0.3V122h-18.8V29.7H343.7z M368.1,84c2.1-1.2,3.7-2.8,5-4.8 s2.2-4.3,2.7-6.9s0.8-5.3,0.8-8.1c0-2.7-0.3-5.4-0.9-8.1c-0.6-2.6-1.5-5-2.8-7.1s-3-3.7-5.1-5s-4.6-1.9-7.6-1.9 c-3.1,0-5.7,0.6-7.7,1.9c-2.1,1.3-3.7,2.9-5,5c-1.3,2-2.2,4.4-2.7,7s-0.8,5.4-0.8,8.2c0,2.7,0.3,5.4,0.9,8.1c0.6,2.6,1.5,5,2.8,6.9 c1.3,2,3,3.6,5.1,4.8c2.1,1.2,4.7,1.9,7.7,1.9C363.4,85.8,366,85.2,368.1,84z"/> <path d="M405.8,50.8c0.3-4.4,1.4-8.1,3.3-11c1.9-2.9,4.4-5.2,7.4-7s6.4-3,10.1-3.8c3.7-0.7,7.5-1.1,11.3-1.1 c3.4,0,6.9,0.2,10.4,0.7s6.7,1.4,9.7,2.8c2.9,1.4,5.3,3.4,7.1,5.9c1.9,2.5,2.8,5.8,2.8,10v35.6c0,3.1,0.2,6,0.5,8.9 c0.4,2.8,1,4.9,1.9,6.3h-19c-0.4-1.1-0.6-2.1-0.9-3.2c-0.2-1.1-0.4-2.2-0.5-3.4c-3,3.1-6.5,5.2-10.6,6.5c-4.1,1.2-8.2,1.9-12.4,1.9 c-3.3,0-6.3-0.4-9.1-1.2c-2.8-0.8-5.3-2-7.4-3.7s-3.8-3.8-5-6.3c-1.2-2.6-1.8-5.6-1.8-9.1c0-3.9,0.7-7.1,2-9.6 c1.4-2.5,3.1-4.5,5.3-6c2.2-1.5,4.6-2.6,7.4-3.4c2.8-0.7,5.6-1.3,8.4-1.8c2.8-0.4,5.6-0.8,8.3-1.1c2.7-0.3,5.2-0.7,7.3-1.2 c2.1-0.5,3.8-1.3,5-2.3s1.8-2.5,1.7-4.4c0-2-0.3-3.6-1-4.8s-1.5-2.1-2.6-2.8s-2.4-1.1-3.8-1.3c-1.5-0.2-3-0.3-4.7-0.3 c-3.7,0-6.6,0.8-8.7,2.4c-2.1,1.6-3.4,4.2-3.7,7.9h-18.7V50.8z M449.2,64.6c-0.8,0.7-1.8,1.3-3,1.7c-1.2,0.4-2.5,0.7-3.8,1 c-1.4,0.3-2.8,0.5-4.3,0.7s-3,0.4-4.5,0.7c-1.4,0.3-2.8,0.6-4.2,1.1c-1.4,0.4-2.6,1-3.6,1.8s-1.8,1.7-2.4,2.8 c-0.6,1.1-0.9,2.6-0.9,4.4c0,1.7,0.3,3.1,0.9,4.2s1.5,2.1,2.5,2.7c1.1,0.7,2.3,1.1,3.7,1.4c1.4,0.3,2.9,0.4,4.4,0.4 c3.7,0,6.6-0.6,8.6-1.9c2-1.2,3.5-2.7,4.5-4.4c1-1.7,1.6-3.5,1.8-5.2c0.2-1.8,0.3-3.2,0.3-4.2V64.6z"/> </g> <rect x="23.2" y="54.3" width="57.5" height="17.6"/> </svg></a><nav aria-label="Secciones"><a href="#alcance">Alcance</a><a href="#recorrido">Recorrido</a><a href="#herramientas">Herramientas</a><a href="#widget">Widget</a><a href="#datos">Datos</a><a href="#motor">Motor</a><a href="#arquitectura">Arquitectura</a><a href="#plan">Plan</a><a href="#backlog">Backlog</a><a href="#pruebas">Pruebas</a><a href="#publicacion">Publicación</a><a href="#medicion">Medición</a><a href="#equipo">Equipo</a><a href="#riesgos">Riesgos</a><a href="#cierre">Cierre</a></nav></div></header>
+<main id="inicio">
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">IESE Business School · Propuesta A · Plan de desarrollo · Borrador V1</div>
+    <h1>Orientador de programas de IESE en ChatGPT y Claude: plan de desarrollo del MVP</h1>
+    <p class="sub">Qué se construye, con qué, en qué orden y cómo se decide que está terminado. Documento de trabajo para el equipo de desarrollo de ZOOPA y para Comunicación, Admisiones, IT y Legal de IESE.</p>
+
+    <div class="summary">
+      <h2>En una página</h2>
+      <p><strong>Qué es el MVP.</strong> Una app publicada en ChatGPT y en Claude que recomienda programas de grado de IESE según el perfil del candidato, los compara y le dice cómo y cuándo solicitar plaza. Termina siempre en iese.edu, con UTM para medirlo en GA4.</p>
+      <p><strong>Con qué.</strong> Servidor MCP en Cloudflare Workers, base de datos D1 con jurisdicción UE, motor de cálculo en TypeScript puro y una hoja de Google donde Admisiones valida los datos.</p>
+      <p><strong>Cuándo.</strong> Cinco semanas desde el kick-off hasta el envío a OpenAI y Anthropic, más una semana 0 de preparación. La revisión de cada plataforma va aparte y no depende de ZOOPA ni de IESE.</p>
+      <p><strong>Cómo se decide la vuelta 2.</strong> Informe de uso a las 4 semanas del lanzamiento, con umbrales acordados en la semana 1: usos semanales, clics a iese.edu y solicitudes iniciadas.</p>
+    </div>
+
+    <div class="lines">
+      <div><span>Kick-off</span>11/01/2027</div>
+      <div><span>Aceptación de IESE</span>05/02/2027</div>
+      <div><span>Envío a plataformas</span>12/02/2027</div>
+      <div><span>Informe de uso</span>L + 4 semanas</div>
+    </div>
+    <div class="byline"><span><strong>Carlos Ortet</strong> · CEO · ZOOPA</span><span>8 de diciembre de 2026 · Borrador V1</span><span><a href="../">Ver las tres propuestas</a></span></div>
+  </div>
+</div>
+
+<!-- ============ 1 ============ -->
+<section id="alcance">
+  <div class="wrap">
+    <div class="sec-n">Sección 1</div>
+    <h2 class="t">Objetivo y alcance del MVP</h2>
+    <p class="lead">El MVP tiene que demostrar una cosa: que un candidato que ya pregunta a una IA por programas de IESE recibe una respuesta mejor desde IESE que desde un portal de terceros, y que esa respuesta le lleva a iese.edu. Todo lo que no ayuda a demostrarlo pasa a la vuelta 2.</p>
+
+    <h3>Historias de usuario</h3>
+    <div class="tbl"><table>
+      <tr><th>ID</th><th>Como…</th><th>quiero…</th><th>para…</th></tr>
+      <tr><td class="lab">HU-1</td><td>directivo con 10 años de experiencia que vive en Madrid</td><td>saber qué Executive MBA de IESE encaja con mi perfil sin dejar de trabajar</td><td>decidir a qué programa dedicar tiempo</td></tr>
+      <tr><td class="lab">HU-2</td><td>candidato que duda entre dos o tres programas</td><td>verlos lado a lado con los mismos criterios</td><td>entender en qué se diferencian de verdad</td></tr>
+      <tr><td class="lab">HU-3</td><td>candidato que ya ha elegido programa</td><td>saber qué pruebas pide, si hay entrevista y cuál es la próxima ronda</td><td>no perder un plazo</td></tr>
+      <tr><td class="lab">HU-4</td><td>candidato que pregunta en alemán, catalán o portugués</td><td>recibir la interfaz en mi idioma</td><td>no tener que cambiar de idioma para usar la app</td></tr>
+      <tr><td class="lab">HU-5</td><td>candidato decidido</td><td>llegar con un clic a la página del programa o a la de admisión</td><td>empezar la solicitud</td></tr>
+      <tr><td class="lab">HU-6</td><td>persona de Admisiones</td><td>corregir un dato o una fecha sin pedírselo a un desarrollador</td><td>que la app no diga nada que no sea cierto</td></tr>
+      <tr><td class="lab">HU-7</td><td>responsable de Comunicación</td><td>ver cuánta gente usa la app y a cuántos lleva a iese.edu</td><td>decidir si se amplía</td></tr>
+    </table></div>
+
+    <div class="pair">
+      <div class="box dec"><b class="k">Entra en el MVP</b>
+        Tres herramientas: recomendar, comparar, admisión y plazos · todos los programas de grado de iese.edu, con la familia MBA (7 programas) validada por Admisiones · publicación en ChatGPT y Claude · interfaz en es, en, ca, de y pt · datos en es y en · enlaces con UTM e informe en GA4 · hoja de datos para Admisiones · pruebas con 3-4 personas de IESE · una ronda de correcciones tras la revisión de cada plataforma · informe de uso a las 4 semanas.</div>
+      <div class="box out"><b class="k">No entra (vueltas 2 y 3)</b>
+        Executive Education · financiación y becas · formulario de contacto propio o petición de información dentro del chat · conexión con el CRM · login o datos personales · datos traducidos a ca, de y pt · validación programa a programa fuera de la familia MBA · piloto con candidatos externos · panel de administración propio.</div>
+    </div>
+
+    <h3>Supuestos de partida</h3>
+    <ul class="check">
+      <li>La información pública de iese.edu es la fuente de verdad. Donde la web se contradice, la app enseña el aviso y Admisiones decide qué dato vale.</li>
+      <li>La app se publica a nombre de IESE. Las cuentas de desarrollador de OpenAI y de Anthropic son de IESE, con ZOOPA como colaborador.</li>
+      <li>IESE dedica unas 4-5 horas semanales entre Comunicación, Admisiones e IT, y valida en un máximo de 5 días laborables.</li>
+      <li>La maqueta actual (Node, TypeScript, SDK oficial de MCP, 7 programas y widget en 5 idiomas) es el punto de partida: se porta, no se reescribe.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="recorrido">
+  <div class="wrap">
+    <div class="sec-n">Sección 2</div>
+    <h2 class="t">El recorrido del candidato</h2>
+    <div class="steps">
+      <div class="step"><b>1 · Descubre</b>Pregunta a ChatGPT o a Claude por un Executive MBA. La plataforma sugiere el Orientador IESE, o el candidato lo busca en el directorio de apps.</div>
+      <div class="step"><b>2 · Activa</b>Acepta la conexión. La app declara que solo consulta información pública y que no guarda datos personales.</div>
+      <div class="step"><b>3 · Conversa</b>Da su experiencia, ciudad y formato preferido. Recibe tres programas con encaje, motivos a favor y en contra, fuente y fecha.</div>
+      <div class="step"><b>4 · Profundiza</b>Pulsa «Comparar» o «Ver plazos». La conversación sigue con la comparativa o con la próxima ronda y los días que faltan.</div>
+      <div class="step"><b>5 · Va a IESE</b>Pulsa «Solicitar plaza». Se abre iese.edu con UTM; GA4 registra la app, el programa y la acción.</div>
+    </div>
+
+    <h3>Casos de referencia</h3>
+    <p>Los seis casos de la maqueta se convierten en pruebas de extremo a extremo. Cada uno tiene una respuesta esperada que valida Admisiones.</p>
+    <div class="tbl"><table>
+      <tr><th>Caso</th><th>Idioma</th><th>Pregunta del candidato</th><th>Resultado esperado</th></tr>
+      <tr><td class="lab">C1</td><td>es</td><td>«Tengo 9 años de experiencia, vivo en Madrid y quiero seguir trabajando. ¿Qué Executive MBA me recomiendas?»</td><td>EMBA Madrid primero y Flex como alternativa; GEMBA con el motivo «experiencia por debajo del mínimo»</td></tr>
+      <tr><td class="lab">C2</td><td>de</td><td>«Welches Executive MBA von IESE passt zu mir in München?»</td><td>EMBA Múnich primero; interfaz en alemán; datos en inglés con aviso</td></tr>
+      <tr><td class="lab">C3</td><td>en</td><td>«Compare the Global Executive MBA with the Executive MBA Flex»</td><td>Comparativa con duración, formato, inicio, idioma, experiencia y matrícula</td></tr>
+      <tr><td class="lab">C4</td><td>ca</td><td>«Quan acaba el termini per al Flex?»</td><td>Rondas del Flex, pasadas tachadas, próxima marcada y días que faltan</td></tr>
+      <tr><td class="lab">C5</td><td>en</td><td>«I have 4 years of experience and I can stop working for a year»</td><td>MBA full-time primero; programas ejecutivos con motivo «experiencia por debajo del mínimo»</td></tr>
+      <tr><td class="lab">C6</td><td>pt</td><td>«Qual o Executive MBA do IESE em São Paulo e quando começa?»</td><td>EMBA São Paulo con el aviso de fechas contradictorias en la web</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="herramientas">
+  <div class="wrap">
+    <div class="sec-n">Sección 3</div>
+    <h2 class="t">Especificación de las herramientas MCP</h2>
+    <p class="lead">Tres herramientas de solo lectura, sin autenticación. Los nombres de la maqueta (en catalán) pasan a inglés. Cada una devuelve <code>structuredContent</code> para el widget y un texto breve para el modelo, siempre con fuente, fecha de comprobación y aviso de que no es una decisión de admisión.</p>
+
+    <h4>3.1 · <code>recommend_program</code></h4>
+    <div class="tbl"><table>
+      <tr><th>Campo de entrada</th><th>Tipo</th><th>Oblig.</th><th>Regla</th></tr>
+      <tr><td class="lab"><code>years_experience</code></td><td>número 0-45</td><td>sí</td><td>Si falta, el modelo la pide antes de llamar (lo dice la descripción)</td></tr>
+      <tr><td class="lab"><code>years_management</code></td><td>número 0-40</td><td>no</td><td>Necesario para el GEMBA; si falta, el motivo queda «pendiente»</td></tr>
+      <tr><td class="lab"><code>keep_working</code></td><td>booleano</td><td>no</td><td>Penaliza los programas a tiempo completo si es verdadero</td></tr>
+      <tr><td class="lab"><code>preferred_format</code></td><td>on_campus · flexible · modular · any</td><td>no</td><td>Por defecto <code>any</code></td></tr>
+      <tr><td class="lab"><code>location</code></td><td>texto ≤ 80</td><td>no</td><td>Se normaliza a ciudad con una tabla de alias multilingüe (Múnich, München, Munich)</td></tr>
+      <tr><td class="lab"><code>max_budget_eur</code></td><td>número ≥ 0</td><td>no</td><td>Solo se compara con la matrícula publicada; sin financiación</td></tr>
+      <tr><td class="lab"><code>prefers_spanish</code></td><td>booleano</td><td>no</td><td>Suma si el programa se imparte total o parcialmente en castellano</td></tr>
+      <tr><td class="lab"><code>locale</code></td><td>es · en · ca · de · pt</td><td>sí</td><td>Idioma de la interfaz; el modelo lo deduce de la conversación</td></tr>
+    </table></div>
+    <p class="note">Salida: lista completa ordenada por encaje (el widget enseña las tres primeras), con <code>score</code> 0-100, <code>fit</code> alto/medio/bajo, motivos a favor y en contra ya traducidos, ficha del programa, <code>url_program</code> y <code>url_apply</code> con UTM, avisos, fuentes y versión de los datos.</p>
+
+    <h4>3.2 · <code>compare_programs</code></h4>
+    <div class="tbl"><table>
+      <tr><th>Campo de entrada</th><th>Tipo</th><th>Oblig.</th><th>Regla</th></tr>
+      <tr><td class="lab"><code>ids</code></td><td>lista de 2 a 4 identificadores</td><td>sí</td><td>Enumeración generada desde el catálogo validado; ids desconocidos dan error legible</td></tr>
+      <tr><td class="lab"><code>locale</code></td><td>es · en · ca · de · pt</td><td>sí</td><td></td></tr>
+    </table></div>
+    <p class="note">Salida: tabla normalizada con duración en meses, dedicación, formato, sedes, próximo inicio, idiomas, experiencia mínima y media, años de dirección, edad media, matrícula y qué incluye, ranking con su fuente, puntos fuertes, avisos y enlaces.</p>
+
+    <h4>3.3 · <code>admissions_and_deadlines</code></h4>
+    <div class="tbl"><table>
+      <tr><th>Campo de entrada</th><th>Tipo</th><th>Oblig.</th><th>Regla</th></tr>
+      <tr><td class="lab"><code>id</code></td><td>identificador de programa</td><td>sí</td><td></td></tr>
+      <tr><td class="lab"><code>campus</code></td><td>ciudad</td><td>no</td><td>Si el programa tiene varias sedes y no se indica, devuelve todas las ediciones</td></tr>
+      <tr><td class="lab"><code>locale</code></td><td>es · en · ca · de · pt</td><td>sí</td><td></td></tr>
+    </table></div>
+    <p class="note">Salida: pruebas admitidas, entrevista, rondas con fecha y estado (pasada, próxima, futura), días hasta la próxima, estado de la lista (<code>next_known</code>, <code>may_have_intermediate</code>, <code>no_future_dates</code>, <code>no_data</code>) y enlace a «Solicitar plaza».</p>
+
+    <h3>Reglas comunes</h3>
+    <ul class="check">
+      <li>Anotaciones <code>readOnlyHint: true</code>, <code>destructiveHint: false</code>, <code>openWorldHint: false</code>; esquema de seguridad <code>noauth</code>.</li>
+      <li>Las descripciones dicen cuándo usar cada herramienta, qué pedir si falta un dato y que nunca se presente el resultado como decisión oficial de admisión. Se prueban con 20 preguntas por idioma antes de cerrarlas.</li>
+      <li>Ningún campo de entrada admite nombre, email, teléfono ni texto libre largo. La ubicación se limita a 80 caracteres y no se guarda.</li>
+      <li>Si se pregunta por otra escuela, la app no la valora: responde solo con datos de IESE y el modelo hace el resto.</li>
+      <li>Errores en lenguaje claro y en el idioma de la interfaz, sin trazas técnicas.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="widget">
+  <div class="wrap">
+    <div class="sec-n">Sección 4</div>
+    <h2 class="t">El widget</h2>
+    <p class="lead">Un único archivo HTML, servido como recurso MCP Apps, que pinta tres vistas según la herramienta que lo llama. Parte del widget de la maqueta.</p>
+    <div class="facts">
+      <div class="fact"><b>Vista «Recomendación»</b>Tres tarjetas: nombre, encaje con barra y etiqueta, dos motivos a favor y uno en contra, sede, inicio y botones «Ver programa», «Ver plazos» y «Comparar estas opciones».</div>
+      <div class="fact"><b>Vista «Comparativa»</b>Tabla de 2 a 4 columnas con las mismas filas para todos. En móvil, una columna por programa con desplazamiento horizontal.</div>
+      <div class="fact"><b>Vista «Admisión»</b>Pruebas y entrevista, línea de tiempo de rondas con las pasadas tachadas, la próxima resaltada con días restantes y el botón «Solicitar plaza».</div>
+      <div class="fact"><b>Botones</b>«Ver programa» y «Solicitar plaza» usan <code>ui/open-link</code> con la URL con UTM. «Ver plazos» y «Comparar» envían <code>ui/message</code> para seguir la conversación.</div>
+      <div class="fact"><b>Estados</b>Cargando, sin resultados, datos sin validar (con fuente y aviso), error de red y lista de rondas incompleta.</div>
+      <div class="fact"><b>Calidad</b>Usable a 360 px, contraste AA, teclado, lectores de pantalla, tema claro y oscuro del anfitrión y menos de 150 KB.</div>
+    </div>
+    <ul class="check">
+      <li><strong>Textos:</strong> un archivo por idioma (<code>es</code>, <code>en</code>, <code>ca</code>, <code>de</code>, <code>pt</code>) con las mismas claves. Un test falla si falta una clave en algún idioma.</li>
+      <li><strong>Marca:</strong> tipografía y colores neutros compatibles con el anfitrión; icono de la app y nombre «Orientador IESE» aprobados por Comunicación.</li>
+      <li><strong>CSP:</strong> el widget no carga nada externo. Los únicos dominios de salida declarados son los de iese.edu.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="datos">
+  <div class="wrap">
+    <div class="sec-n">Sección 5</div>
+    <h2 class="t">Datos: catálogo, hoja de Admisiones y sincronización</h2>
+
+    <h3>5.1 · Programas del MVP</h3>
+    <div class="tbl"><table>
+      <tr><th>Programa</th><th>Dedicación y formato</th><th>Validación</th><th>Puntos a resolver con Admisiones</th></tr>
+      <tr><td class="lab">MBA full-time</td><td>Tiempo completo, presencial</td><td>Admisiones</td><td>15 o 19 meses frente a «programa de 2 años» en las FAQ</td></tr>
+      <tr><td class="lab">Executive MBA · Barcelona</td><td>Parcial, presencial</td><td>Admisiones</td><td>Solo se conocen algunas rondas</td></tr>
+      <tr><td class="lab">Executive MBA · Madrid</td><td>Parcial, presencial</td><td>Admisiones</td><td>Solo se conocen algunas rondas</td></tr>
+      <tr><td class="lab">Executive MBA · Múnich</td><td>Parcial, presencial</td><td>Admisiones</td><td>Solo se conocen algunas rondas; sin páginas en alemán enlazadas</td></tr>
+      <tr><td class="lab">Executive MBA · São Paulo</td><td>Parcial, presencial</td><td>Admisiones</td><td>Inicio 2026 en una página y 2027 en otra; sin precio publicado</td></tr>
+      <tr><td class="lab">Executive MBA Flex</td><td>Parcial, flexible</td><td>Admisiones</td><td>Calendario de semanas presenciales</td></tr>
+      <tr><td class="lab">Global Executive MBA</td><td>Parcial, modular</td><td>Admisiones</td><td>16 o 17 meses; rondas publicadas solo de 2026</td></tr>
+      <tr><td class="lab">Resto de programas de grado</td><td>Según iese.edu</td><td>Fuente y fecha, sin validación</td><td>Lista cerrada con IESE en la semana 1</td></tr>
+    </table></div>
+
+    <h3>5.2 · La hoja de Admisiones</h3>
+    <p>Una hoja de Google propiedad de IESE, compartida con ZOOPA, con una pestaña por entidad. Las columnas tienen validación de datos (listas, fechas, números) para que no entre nada mal escrito.</p>
+    <div class="tbl"><table>
+      <tr><th>Pestaña</th><th>Columnas</th></tr>
+      <tr><td class="lab">Programas</td><td><code>id · nombre_es · nombre_en · familia · url · url_admision · dedicacion · formato · duracion_meses · idiomas · exp_min · exp_media · exp_max · direccion_min · edad_media · ranking · ranking_fuente · puntos_fuertes_es · puntos_fuertes_en</code></td></tr>
+      <tr><td class="lab">Ediciones</td><td><code>id · programa_id · sede · fecha_inicio · fecha_fin · idioma · formato_detalle_es · formato_detalle_en</code></td></tr>
+      <tr><td class="lab">Rondas</td><td><code>edicion_id · ronda · fecha_limite · fecha_decision · lista_completa</code></td></tr>
+      <tr><td class="lab">Matrícula</td><td><code>edicion_id · importe_eur · incluye_es · incluye_en · vigente_desde</code></td></tr>
+      <tr><td class="lab">Requisitos</td><td><code>programa_id · pruebas · entrevista · notas_es · notas_en</code></td></tr>
+      <tr><td class="lab">Avisos</td><td><code>programa_id · idioma · texto · gravedad</code></td></tr>
+      <tr><td class="lab">Todas</td><td><code>fuente_url · comprobado_el · estado (borrador · validado · retirado) · validado_por · validado_el</code></td></tr>
+    </table></div>
+
+    <h3>5.3 · Esquema en D1</h3>
+<pre><span class="k">CREATE TABLE</span> programs (
+  id TEXT PRIMARY KEY, family TEXT NOT NULL, url TEXT NOT NULL, admissions_url TEXT NOT NULL,
+  dedication TEXT CHECK (dedication IN (<span class="s">'full-time'</span>,<span class="s">'part-time'</span>)),
+  format TEXT CHECK (format IN (<span class="s">'on_campus'</span>,<span class="s">'flexible'</span>,<span class="s">'modular'</span>)),
+  duration_months INTEGER, languages TEXT,            <span class="c">-- JSON: ["en","es"]</span>
+  exp_min INTEGER, exp_avg INTEGER, exp_max INTEGER, mgmt_years_min INTEGER, avg_age INTEGER,
+  ranking TEXT, ranking_source TEXT,
+  status TEXT NOT NULL, validated_by TEXT, validated_at TEXT, source_url TEXT, checked_at TEXT
+);
+<span class="k">CREATE TABLE</span> program_i18n (program_id TEXT, locale TEXT, name TEXT, strengths TEXT, notes TEXT,
+  PRIMARY KEY (program_id, locale));
+<span class="k">CREATE TABLE</span> intakes (id TEXT PRIMARY KEY, program_id TEXT REFERENCES programs(id), campus TEXT,
+  start_date TEXT, end_date TEXT, language TEXT, format_detail TEXT, status TEXT, source_url TEXT, checked_at TEXT);
+<span class="k">CREATE TABLE</span> admission_rounds (intake_id TEXT REFERENCES intakes(id), round_no INTEGER,
+  deadline TEXT, decision_date TEXT, list_is_complete INTEGER, PRIMARY KEY (intake_id, round_no));
+<span class="k">CREATE TABLE</span> fees (intake_id TEXT REFERENCES intakes(id), amount_eur INTEGER, includes TEXT, valid_from TEXT);
+<span class="k">CREATE TABLE</span> requirements (program_id TEXT PRIMARY KEY, tests TEXT, interview INTEGER, notes TEXT);
+<span class="k">CREATE TABLE</span> warnings (program_id TEXT, locale TEXT, text TEXT, severity TEXT);
+<span class="k">CREATE TABLE</span> sync_runs (id INTEGER PRIMARY KEY, started_at TEXT, rows_read INTEGER,
+  rows_validated INTEGER, rows_rejected INTEGER, errors TEXT);</pre>
+
+    <h3>5.4 · Sincronización</h3>
+    <ol class="num">
+      <li>Un Cron Trigger cada 15 minutos lee la hoja con una cuenta de servicio de Google de solo lectura.</li>
+      <li>Cada fila se valida con Zod: tipos, fechas ISO, enlaces a iese.edu, ids existentes y coherencia (fin posterior a inicio, rondas en orden).</li>
+      <li>Solo las filas en estado «validado» y sin errores se escriben en D1, dentro de una transacción por entidad. Las rechazadas se listan en <code>sync_runs</code>.</li>
+      <li>Si la sincronización falla, D1 conserva el último catálogo válido y salta una alerta al equipo de ZOOPA.</li>
+      <li>Al terminar, el Worker invalida la caché del catálogo. Un cambio validado llega al candidato en menos de 20 minutos.</li>
+      <li>La primera carga sale de un script que lee las fichas públicas de iese.edu y rellena la hoja en estado «borrador».</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="motor">
+  <div class="wrap">
+    <div class="sec-n">Sección 6</div>
+    <h2 class="t">Motor de cálculo</h2>
+    <p class="lead">Funciones puras de TypeScript, sin red, sin base de datos y sin dependencias de Cloudflare. Reciben el perfil y el catálogo y devuelven resultados con motivos. Los pesos viven en un archivo de configuración que aprueba Dirección en la semana 1.</p>
+
+    <h3>6.1 · Pesos iniciales del encaje</h3>
+    <p>Son los de la maqueta. Base de 50 puntos; el resultado se acota entre 0 y 100. Encaje alto desde 75, medio desde 50.</p>
+    <div class="tbl"><table>
+      <tr><th>Criterio</th><th>Condición</th><th>Puntos</th><th>Motivo que ve el candidato</th></tr>
+      <tr><td class="lab">Experiencia</td><td>Por debajo del mínimo</td><td>−45</td><td>«El programa pide al menos N años»</td></tr>
+      <tr><td class="lab"></td><td>Por encima del máximo</td><td>−30</td><td>«El programa está pensado para hasta N años»</td></tr>
+      <tr><td class="lab"></td><td>Dentro del rango</td><td>hasta +20 (−3 por año de distancia a la media)</td><td>«Tus N años encajan; la media es M»</td></tr>
+      <tr><td class="lab">Dirección</td><td>Exigida y por debajo / suficiente / sin dato</td><td>−30 / +10 / 0</td><td>«Pide N años en puestos de dirección»</td></tr>
+      <tr><td class="lab">Dedicación</td><td>Tiempo completo y quiere seguir trabajando / sin dato / puede dejarlo</td><td>−60 / −15 / +15</td><td>«Es a tiempo completo»</td></tr>
+      <tr><td class="lab">Formato</td><td>Igual / parecido (flexible-modular) / distinto</td><td>+25 / +10 / −10</td><td>«Formato flexible, como prefieres»</td></tr>
+      <tr><td class="lab">Ubicación</td><td>Sede en su ciudad / flexible / modular / ninguna</td><td>+25 / +12 / +8 / −20</td><td>«Hay sede en Madrid»</td></tr>
+      <tr><td class="lab">Presupuesto</td><td>Matrícula por encima / dentro / no publicada</td><td>−25 / 0 / 0</td><td>«La matrícula supera tu presupuesto»</td></tr>
+      <tr><td class="lab">Idioma</td><td>Prefiere castellano y el programa lo ofrece</td><td>+10</td><td>«Se puede cursar en castellano»</td></tr>
+    </table></div>
+
+    <h3>6.2 · Funciones</h3>
+    <div class="tbl"><table>
+      <tr><th>Función</th><th>Qué devuelve</th><th>Casos límite</th></tr>
+      <tr><td class="lab"><code>scoreProgram</code></td><td>Puntos, banda y motivos con código y parámetros</td><td>Sin experiencia (no se llama); sede no reconocida (motivo neutro)</td></tr>
+      <tr><td class="lab"><code>rank</code></td><td>Programas ordenados; desempate por menor distancia a la experiencia media</td><td>Empates exactos: orden estable por id</td></tr>
+      <tr><td class="lab"><code>roundStatus</code></td><td>Rondas con estado, próxima y días restantes, en hora de Madrid</td><td>Día de la fecha límite cuenta como abierta; lista incompleta avisa de rondas intermedias</td></tr>
+      <tr><td class="lab"><code>nextIntake</code></td><td>Próxima edición por sede, meses hasta el inicio y fecha de fin</td><td>Fechas solo con mes (2027-09): se tratan como día 1 y se marcan aproximadas</td></tr>
+      <tr><td class="lab"><code>compare</code></td><td>Filas normalizadas en las mismas unidades</td><td>Campo desconocido: «no publicado», nunca vacío</td></tr>
+      <tr><td class="lab"><code>resolveCity</code></td><td>Ciudad normalizada desde texto libre</td><td>Alias en 5 idiomas y países (Alemania → Múnich)</td></tr>
+    </table></div>
+<pre><span class="c">// engine/rounds.ts</span>
+<span class="k">export function</span> roundStatus(rounds: Round[], today = todayIn(<span class="s">"Europe/Madrid"</span>)): RoundStatus {
+  <span class="k">const</span> sorted = [...rounds].sort((a, b) =&gt; a.deadline.localeCompare(b.deadline));
+  <span class="k">const</span> next = sorted.find((r) =&gt; r.deadline &gt;= today) ?? <span class="k">null</span>;
+  <span class="k">const</span> lastPast = sorted.filter((r) =&gt; r.deadline &lt; today).at(-1) ?? <span class="k">null</span>;
+  <span class="k">const</span> gap = next &amp;&amp; !next.listIsComplete &amp;&amp; next.roundNo !== (lastPast?.roundNo ?? 0) + 1;
+  <span class="k">return</span> {
+    today, next,
+    daysLeft: next ? diffDays(today, next.deadline) : <span class="k">null</span>,
+    rounds: sorted.map((r) =&gt; ({ ...r, past: r.deadline &lt; today })),
+    status: !rounds.length ? <span class="s">"no_data"</span> : !next ? <span class="s">"no_future_dates"</span>
+          : gap ? <span class="s">"may_have_intermediate"</span> : <span class="s">"next_known"</span>,
+  };
+}</pre>
+
+    <h3>6.3 · Casos dorados</h3>
+    <p>Entre 30 y 40 perfiles, redactados por ZOOPA en la semana 1 y validados por Admisiones en la semana 2. Cada uno fija el top 3 esperado y, cuando importa, el motivo principal. Se ejecutan en cada cambio; si uno falla, no se despliega.</p>
+<pre><span class="c">// tests/golden.test.ts</span>
+<span class="k">const</span> goldenCases = [
+  { name: <span class="s">"Madrid, 9 años, sigue trabajando"</span>,
+    profile: { yearsExperience: 9, keepWorking: <span class="k">true</span>, location: <span class="s">"Madrid"</span> },
+    expectedTop: [<span class="s">"emba-madrid"</span>, <span class="s">"emba-flex"</span>] },
+  <span class="c">// ... 30-40 casos</span>
+];
+test.each(goldenCases)(<span class="s">"$name"</span>, ({ profile, expectedTop }) =&gt; {
+  <span class="k">const</span> ids = rank(profile, catalog).map((p) =&gt; p.id);
+  expect(ids.slice(0, expectedTop.length)).toEqual(expectedTop);
+});</pre>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="arquitectura">
+  <div class="wrap">
+    <div class="sec-n">Sección 7</div>
+    <h2 class="t">Arquitectura, entornos y repositorio</h2>
+    <div class="arch" aria-label="Diagrama de arquitectura">
+      <div class="node"><b>ChatGPT · Claude</b><ul><li>App / conector</li><li>Llamadas MCP por HTTPS</li></ul></div>
+      <div class="arr" aria-hidden="true"></div>
+      <div class="node"><b>Cloudflare</b><ul><li><code>orientador.iese.edu</code></li><li>WAF y límite de peticiones</li></ul></div>
+      <div class="arr" aria-hidden="true"></div>
+      <div class="node core"><b>Worker MCP</b><ul><li><code>/mcp</code> · <code>/healthz</code> · cron</li><li>Herramientas, motor y widget</li><li>Catálogo en caché</li></ul></div>
+      <div class="arr" aria-hidden="true"></div>
+      <div class="node"><b>D1 (UE)</b><ul><li>Catálogo validado</li><li><code>sync_runs</code></li></ul></div>
+    </div>
+    <div class="arch-side">
+      <div class="node dash"><b>Hoja de Google (IESE)</b><ul><li>Admisiones edita y valida</li><li>Lectura con cuenta de servicio</li></ul></div>
+      <div class="node dash"><b>Medición</b><ul><li>UTM → GA4 de iese.edu</li><li>Workers Analytics Engine (uso anónimo)</li><li>Sentry y Workers Logs (errores)</li></ul></div>
+    </div>
+
+    <h3>7.1 · Componentes</h3>
+    <div class="tbl"><table>
+      <tr><th>Pieza</th><th>Elección</th><th>Nota</th></tr>
+      <tr><td class="lab">Runtime</td><td>Cloudflare Workers con <code>nodejs_compat</code></td><td>Plan de pago de Workers por los límites de CPU</td></tr>
+      <tr><td class="lab">MCP</td><td><code>@modelcontextprotocol/sdk</code>, <code>@modelcontextprotocol/ext-apps</code>, <code>createMcpHandler</code> del paquete <code>agents</code></td><td>Streamable HTTP sin estado</td></tr>
+      <tr><td class="lab">Datos</td><td>D1 con jurisdicción UE, Drizzle ORM y drizzle-kit</td><td>Una base de datos por entorno</td></tr>
+      <tr><td class="lab">Validación</td><td>Zod 4</td><td>Entradas de herramientas y filas de la hoja</td></tr>
+      <tr><td class="lab">Widget</td><td>HTML + TypeScript, Vite con salida en un solo archivo</td><td>Sin framework</td></tr>
+      <tr><td class="lab">Pruebas</td><td>Vitest con <code>@cloudflare/vitest-pool-workers</code>, Playwright, MCP Inspector, k6</td><td>Unitarias, contrato, e2e y carga</td></tr>
+      <tr><td class="lab">Observabilidad</td><td>Workers Logs, <code>@sentry/cloudflare</code> (UE), comprobación externa de <code>/healthz</code></td><td>Alertas por correo y canal del equipo</td></tr>
+      <tr><td class="lab">CI/CD</td><td>GitHub Actions + <code>wrangler deploy</code></td><td>Staging automático, producción con aprobación</td></tr>
+    </table></div>
+
+    <h3>7.2 · Entornos</h3>
+    <div class="tbl"><table>
+      <tr><th>Entorno</th><th>Dirección</th><th>Datos</th><th>Quién lo usa</th></tr>
+      <tr><td class="lab">Local</td><td><code>wrangler dev</code></td><td>D1 local con semilla</td><td>Desarrollo</td></tr>
+      <tr><td class="lab">Staging</td><td><code>iese-orientador-staging.&lt;cuenta&gt;.workers.dev</code></td><td>D1 staging, hoja en borrador y validado</td><td>ZOOPA, pruebas con IESE, ChatGPT en modo desarrollador y conector personalizado de Claude</td></tr>
+      <tr><td class="lab">Producción</td><td><code>orientador.iese.edu</code></td><td>D1 producción, solo validado</td><td>Candidatos, revisión de OpenAI y Anthropic</td></tr>
+    </table></div>
+
+    <h3>7.3 · Repositorio</h3>
+    <div class="cols">
+<pre>iese-orientador/
+├─ src/
+│  ├─ worker.ts        <span class="c">fetch + scheduled</span>
+│  ├─ mcp/             <span class="c">servidor y registro</span>
+│  ├─ tools/           <span class="c">una por archivo</span>
+│  ├─ engine/          <span class="c">funciones puras</span>
+│  ├─ db/              <span class="c">esquema y consultas</span>
+│  ├─ sync/            <span class="c">hoja → D1</span>
+│  ├─ widget/          <span class="c">vistas y estilos</span>
+│  └─ i18n/            <span class="c">es en ca de pt</span>
+├─ migrations/
+├─ config/weights.ts   <span class="c">pesos aprobados</span>
+├─ scripts/seed-from-iese.ts
+├─ tests/              <span class="c">unit · golden · e2e</span>
+└─ docs/               <span class="c">README · runbook · guía Admisiones</span></pre>
+<pre><span class="c"># .github/workflows/ci.yml (pasos)</span>
+1. npm ci
+2. tsc --noEmit · eslint
+3. vitest run          <span class="c"># unit + golden</span>
+4. vite build (widget) · tamaño &lt; 150 KB
+5. wrangler d1 migrations apply --env staging
+6. wrangler deploy --env staging
+7. pruebas de contrato MCP contra staging
+8. playwright (widget)
+<span class="c"># producción: mismo pipeline + aprobación manual
+# y etiqueta de versión (vX.Y.Z)</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="plan">
+  <div class="wrap">
+    <div class="sec-n">Sección 8</div>
+    <h2 class="t">Plan semana a semana</h2>
+    <p class="lead">Con kick-off el lunes 11 de enero de 2027. Cada semana termina con un hito comprobable; si no se cumple, se decide en la reunión semanal qué se mueve, nunca se recorta la calidad de los datos.</p>
+
+    <div class="week">
+      <div class="wk-h"><span class="pill">S0</span><b>Preparación</b><em>4-8 de enero</em></div>
+      <div class="wk-b">
+        <div><h5>ZOOPA</h5><ul><li>Repositorio, CI y cuenta de Cloudflare con entornos</li><li>Portar la maqueta a Workers en local</li><li>Borrador de casos dorados y de la hoja</li></ul></div>
+        <div><h5>IESE</h5><ul><li>Nombrar responsables de Comunicación, Admisiones, IT y Legal</li><li>Crear las cuentas de desarrollador de OpenAI y Anthropic a nombre de IESE</li><li>Acceso de lectura a GA4</li></ul></div>
+        <div class="gate"><b>Hito</b>Accesos completos y kick-off confirmado</div>
+      </div>
+    </div>
+
+    <div class="week">
+      <div class="wk-h"><span class="pill">S1</span><b>Alcance y base técnica</b><em>11-15 de enero</em></div>
+      <div class="wk-b">
+        <div><h5>ZOOPA</h5><ul><li>Kick-off: alcance firmado, lista de programas y umbrales de decisión</li><li>Esquema D1, migraciones y Worker con <code>/healthz</code> y <code>/mcp</code> en staging</li><li>Script de carga inicial: hoja rellena en «borrador»</li><li>Pesos del motor presentados a Dirección</li></ul></div>
+        <div><h5>IESE</h5><ul><li>Dirección aprueba pesos y criterios</li><li>Admisiones recibe la hoja y la guía de validación</li><li>IT confirma el dominio y la vía para el CNAME</li></ul></div>
+        <div class="gate"><b>Hito</b>Staging en línea con la maqueta portada; hoja entregada</div>
+      </div>
+    </div>
+
+    <div class="week">
+      <div class="wk-h"><span class="pill">S2</span><b>Datos reales y herramientas</b><em>18-22 de enero</em></div>
+      <div class="wk-b">
+        <div><h5>ZOOPA</h5><ul><li>Motor de cálculo portado con pruebas unitarias</li><li>Sincronización hoja → D1 con validación y registro</li><li>Tres herramientas leyendo de D1; descripciones v1</li><li>Widget conectado a datos reales</li></ul></div>
+        <div><h5>IESE</h5><ul><li>Admisiones valida la familia MBA (hasta el viernes de S3)</li><li>Admisiones revisa los casos dorados</li><li>Comunicación aprueba nombre, icono y textos de la app</li></ul></div>
+        <div class="gate"><b>Hito</b>Herramientas en staging con datos reales; casos dorados v1 en verde</div>
+      </div>
+    </div>
+
+    <div class="week">
+      <div class="wk-h"><span class="pill">S3</span><b>Widget completo y medición</b><em>25-29 de enero</em></div>
+      <div class="wk-b">
+        <div><h5>ZOOPA</h5><ul><li>Tres vistas, estados, 5 idiomas, accesibilidad y móvil</li><li>UTM por plataforma y acción; eventos en Analytics Engine</li><li>Resto de programas de grado cargados con fuente y fecha</li><li>Límite de peticiones, WAF y alertas</li><li>Pruebas de invocación en es y en</li></ul></div>
+        <div><h5>IESE</h5><ul><li>Familia MBA validada</li><li>Legal revisa la política de privacidad y los términos</li><li>IT crea el CNAME y el registro de validación</li></ul></div>
+        <div class="gate"><b>Hito</b>Versión candidata en staging, probada en ChatGPT y en Claude</div>
+      </div>
+    </div>
+
+    <div class="week">
+      <div class="wk-h"><span class="pill">S4</span><b>Pruebas con IESE y producción</b><em>1-5 de febrero</em></div>
+      <div class="wk-b">
+        <div><h5>ZOOPA</h5><ul><li>Sesión guiada con 3-4 personas de IESE y dos días de uso libre</li><li>Correcciones por prioridad</li><li>Pruebas de invocación en ca, de y pt; prueba de carga</li><li>Despliegue en producción en <code>orientador.iese.edu</code></li></ul></div>
+        <div><h5>IESE</h5><ul><li>Participar en las pruebas</li><li>Política de privacidad publicada en iese.edu</li><li>Aceptación formal: sí o no al envío</li></ul></div>
+        <div class="gate"><b>Hito</b>Aceptación de IESE el viernes 5 de febrero</div>
+      </div>
+    </div>
+
+    <div class="week">
+      <div class="wk-h"><span class="pill">S5</span><b>Envío y traspaso</b><em>8-12 de febrero</em></div>
+      <div class="wk-b">
+        <div><h5>ZOOPA</h5><ul><li>Envío a OpenAI y al directorio de conectores de Claude</li><li>README, guía de operación y guía de Admisiones</li><li>Sesión de 1 h con Admisiones sobre la hoja</li><li>Plantilla del informe de uso</li></ul></div>
+        <div><h5>IESE</h5><ul><li>Enviar desde sus cuentas de desarrollador (con ZOOPA al lado)</li><li>Preparar la comunicación del lanzamiento</li></ul></div>
+        <div class="gate"><b>Hito</b>Envíos hechos el viernes 12 de febrero</div>
+      </div>
+    </div>
+
+    <div class="week after">
+      <div class="wk-h"><span class="pill">Después</span><b>Revisión, lanzamiento e informe</b><em>sin fecha fija</em></div>
+      <div class="wk-b">
+        <div><h5>Revisión</h5><ul><li>Respuesta a las observaciones de OpenAI y Anthropic (una ronda incluida)</li><li>Lanzamiento (L) cuando ambas aprueben, o cada una por separado</li></ul></div>
+        <div><h5>Seguimiento</h5><ul><li>L + 1 semana: revisión de errores y de preguntas que no activan la app</li><li>L + 4 semanas: informe de uso y propuesta de vuelta 2</li></ul></div>
+        <div class="gate"><b>Hito</b>Decisión sobre la vuelta 2 con datos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="backlog">
+  <div class="wrap">
+    <div class="sec-n">Sección 9</div>
+    <h2 class="t">Backlog del MVP</h2>
+    <p class="lead">Cada tarea tiene un criterio de aceptación comprobable. La columna «Sem.» indica la semana en la que se cierra.</p>
+    <div class="tbl"><table class="backlog">
+      <tr><th>ID</th><th>Tarea</th><th>Criterio de aceptación</th><th>Sem.</th><th>Perfil</th></tr>
+      <tr class="ep"><td colspan="5">E1 · Base técnica</td></tr>
+      <tr><td class="lab">E1.1</td><td>Repositorio, lint, tipos y CI</td><td>Un PR con error de tipos no se puede fusionar</td><td>S0</td><td>Backend</td></tr>
+      <tr><td class="lab">E1.2</td><td>Worker con <code>/healthz</code> y <code>/mcp</code></td><td>MCP Inspector lista las tres herramientas en staging</td><td>S1</td><td>Backend</td></tr>
+      <tr><td class="lab">E1.3</td><td>Entornos staging y producción</td><td>Cada entorno con su D1, sus secretos y su despliegue</td><td>S1</td><td>DevOps</td></tr>
+      <tr class="ep"><td colspan="5">E2 · Datos</td></tr>
+      <tr><td class="lab">E2.1</td><td>Esquema D1 y migraciones</td><td>Migraciones reproducibles desde cero</td><td>S1</td><td>Backend</td></tr>
+      <tr><td class="lab">E2.2</td><td>Hoja de Admisiones con validaciones</td><td>Una fecha mal escrita o un id inexistente no se pueden introducir</td><td>S1</td><td>Contenidos</td></tr>
+      <tr><td class="lab">E2.3</td><td>Script de carga inicial desde iese.edu</td><td>Los 7 programas MBA y el resto de grado en «borrador» con fuente y fecha</td><td>S1</td><td>Backend</td></tr>
+      <tr><td class="lab">E2.4</td><td>Sincronización hoja → D1</td><td>Solo lo validado llega a D1; las filas rechazadas aparecen en <code>sync_runs</code></td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E2.5</td><td>Alerta de sincronización</td><td>Un fallo o 2 h sin sincronizar avisan al equipo</td><td>S3</td><td>DevOps</td></tr>
+      <tr><td class="lab">E2.6</td><td>Validación de la familia MBA</td><td>7 programas en «validado» con nombre y fecha</td><td>S3</td><td>Admisiones</td></tr>
+      <tr class="ep"><td colspan="5">E3 · Motor de cálculo</td></tr>
+      <tr><td class="lab">E3.1</td><td>Pesos aprobados en configuración</td><td>Archivo <code>weights.ts</code> con la fecha de aprobación de Dirección</td><td>S1</td><td>Dirección</td></tr>
+      <tr><td class="lab">E3.2</td><td><code>scoreProgram</code> y <code>rank</code></td><td>Cobertura de ramas del 100 %</td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E3.3</td><td><code>roundStatus</code> y <code>nextIntake</code></td><td>Pruebas con fechas simuladas antes, el día y después de cada ronda</td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E3.4</td><td><code>resolveCity</code> multilingüe</td><td>Alias de las 5 sedes en 5 idiomas resueltos</td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E3.5</td><td>Casos dorados</td><td>30-40 casos validados por Admisiones, todos en verde</td><td>S2</td><td>QA</td></tr>
+      <tr class="ep"><td colspan="5">E4 · Herramientas MCP</td></tr>
+      <tr><td class="lab">E4.1</td><td><code>recommend_program</code></td><td>Cumple la especificación 3.1 y los casos C1, C2, C5 y C6</td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E4.2</td><td><code>compare_programs</code></td><td>Cumple 3.2 y el caso C3</td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E4.3</td><td><code>admissions_and_deadlines</code></td><td>Cumple 3.3 y el caso C4</td><td>S2</td><td>Backend</td></tr>
+      <tr><td class="lab">E4.4</td><td>Descripciones de las herramientas</td><td>La app se activa en al menos 17 de 20 preguntas por idioma</td><td>S4</td><td>QA</td></tr>
+      <tr><td class="lab">E4.5</td><td>Texto para el modelo con fuente y aviso</td><td>Cada respuesta incluye fuente, fecha y aviso de no oficialidad</td><td>S2</td><td>Contenidos</td></tr>
+      <tr class="ep"><td colspan="5">E5 · Widget</td></tr>
+      <tr><td class="lab">E5.1</td><td>Vistas de recomendación, comparativa y admisión</td><td>Coinciden con el diseño aprobado por Comunicación</td><td>S3</td><td>Frontend</td></tr>
+      <tr><td class="lab">E5.2</td><td>Botones con <code>ui/open-link</code> y <code>ui/message</code></td><td>Funcionan en ChatGPT y en Claude</td><td>S3</td><td>Frontend</td></tr>
+      <tr><td class="lab">E5.3</td><td>Estados y avisos</td><td>Los 5 estados de la sección 4 se ven en staging</td><td>S3</td><td>Frontend</td></tr>
+      <tr><td class="lab">E5.4</td><td>Idiomas</td><td>Ninguna clave falta en ningún idioma</td><td>S3</td><td>Contenidos</td></tr>
+      <tr><td class="lab">E5.5</td><td>Accesibilidad y móvil</td><td>AA en contraste, teclado y lector; usable a 360 px</td><td>S3</td><td>UX/UI</td></tr>
+      <tr class="ep"><td colspan="5">E6 · Seguridad y operación</td></tr>
+      <tr><td class="lab">E6.1</td><td>Límite de peticiones y WAF</td><td>Más de 60 peticiones por minuto desde una IP reciben 429</td><td>S3</td><td>DevOps</td></tr>
+      <tr><td class="lab">E6.2</td><td>Secretos y permisos</td><td>Ningún secreto en el repositorio; doble factor en todas las cuentas</td><td>S1</td><td>DevOps</td></tr>
+      <tr><td class="lab">E6.3</td><td>Observabilidad</td><td>Un error provocado aparece en Sentry en menos de 5 minutos</td><td>S3</td><td>DevOps</td></tr>
+      <tr><td class="lab">E6.4</td><td>Dominio de producción</td><td><code>orientador.iese.edu</code> responde con certificado válido</td><td>S4</td><td>IT IESE</td></tr>
+      <tr class="ep"><td colspan="5">E7 · Medición</td></tr>
+      <tr><td class="lab">E7.1</td><td>UTM por plataforma y acción</td><td><code>chatgpt / app</code> y <code>claude / app</code> visibles en GA4</td><td>S3</td><td>Analítica</td></tr>
+      <tr><td class="lab">E7.2</td><td>Eventos de uso anónimos</td><td>Herramienta, idioma, programas y clics, sin datos personales</td><td>S3</td><td>Analítica</td></tr>
+      <tr><td class="lab">E7.3</td><td>Plantilla del informe de uso</td><td>Informe generado con datos de staging</td><td>S5</td><td>Analítica</td></tr>
+      <tr class="ep"><td colspan="5">E8 · Pruebas y publicación</td></tr>
+      <tr><td class="lab">E8.1</td><td>Pruebas con IESE</td><td>Observaciones registradas y las críticas resueltas</td><td>S4</td><td>Gestión</td></tr>
+      <tr><td class="lab">E8.2</td><td>Prueba de carga</td><td>p95 &lt; 800 ms con 20 peticiones por segundo durante 10 min</td><td>S4</td><td>QA</td></tr>
+      <tr><td class="lab">E8.3</td><td>Material de la ficha</td><td>Nombre, descripción, icono, capturas, preguntas de prueba, privacidad y soporte aprobados</td><td>S4</td><td>Gestión</td></tr>
+      <tr><td class="lab">E8.4</td><td>Envío a OpenAI y Anthropic</td><td>Envíos confirmados por ambas plataformas</td><td>S5</td><td>Gestión</td></tr>
+      <tr><td class="lab">E8.5</td><td>Documentación y traspaso</td><td>Admisiones edita y valida un dato sola, sin ayuda</td><td>S5</td><td>Gestión</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="pruebas">
+  <div class="wrap">
+    <div class="sec-n">Sección 10</div>
+    <h2 class="t">Plan de pruebas</h2>
+    <div class="tbl"><table>
+      <tr><th>Nivel</th><th>Qué se prueba</th><th>Herramienta</th><th>Cuándo</th></tr>
+      <tr><td class="lab">Unitarias</td><td>Motor de cálculo, validación de filas, i18n</td><td>Vitest</td><td>Cada cambio</td></tr>
+      <tr><td class="lab">Casos dorados</td><td>Top 3 por perfil</td><td>Vitest</td><td>Cada cambio</td></tr>
+      <tr><td class="lab">Contrato MCP</td><td>Listado de herramientas, esquemas, respuestas y errores</td><td>Cliente MCP en script, MCP Inspector</td><td>Cada despliegue en staging</td></tr>
+      <tr><td class="lab">Widget</td><td>Vistas, estados, botones, 360 px, accesibilidad</td><td>Playwright con axe</td><td>Cada despliegue en staging</td></tr>
+      <tr><td class="lab">Invocación</td><td>Que la plataforma active la app con preguntas naturales</td><td>20 preguntas por idioma en ChatGPT y en Claude</td><td>S3 (es, en) y S4 (ca, de, pt)</td></tr>
+      <tr><td class="lab">Carga</td><td>Latencia y errores bajo uso sostenido</td><td>k6</td><td>S4</td></tr>
+      <tr><td class="lab">Aceptación</td><td>Recorrido completo con personas de IESE</td><td>Sesión guiada y uso libre</td><td>S4</td></tr>
+    </table></div>
+
+    <h3>Preguntas de invocación (muestra)</h3>
+    <div class="tbl"><table>
+      <tr><th>Idioma</th><th>Debe activar la app</th><th>No debe activarla</th></tr>
+      <tr><td class="lab">es</td><td>«¿Qué Executive MBA de IESE me conviene si vivo en Madrid?»</td><td>«¿Qué es un MBA?»</td></tr>
+      <tr><td class="lab">en</td><td>«When is the next application round for IESE's Global Executive MBA?»</td><td>«Write me a cover letter for a job»</td></tr>
+      <tr><td class="lab">ca</td><td>«Quin MBA d'IESE puc fer sense deixar la feina?»</td><td>«Quin temps farà demà a Barcelona?»</td></tr>
+      <tr><td class="lab">de</td><td>«Welches IESE-Programm passt zu 12 Jahren Berufserfahrung?»</td><td>«Was ist ein Executive MBA?»</td></tr>
+      <tr><td class="lab">pt</td><td>«O Executive MBA do IESE em São Paulo tem aulas em português?»</td><td>«Como calcular o meu IRS?»</td></tr>
+    </table></div>
+    <p class="note">Preguntas sobre otras escuelas («¿IESE o ESADE?») se registran aparte: la app puede activarse, pero solo aporta datos de IESE y nunca valora a otra escuela.</p>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="publicacion">
+  <div class="wrap">
+    <div class="sec-n">Sección 11</div>
+    <h2 class="t">Publicación en ChatGPT y Claude</h2>
+    <div class="cols">
+      <div>
+        <h3>Material común</h3>
+        <ul class="check">
+          <li>Nombre «Orientador IESE» y descripción corta y larga en inglés y castellano</li>
+          <li>Icono cuadrado en alta resolución</li>
+          <li>Capturas de las tres vistas</li>
+          <li>Política de privacidad y términos en iese.edu</li>
+          <li>Correo de soporte de IESE</li>
+          <li>Preguntas de prueba con la respuesta esperada</li>
+          <li>Declaración de herramientas de solo lectura y sin datos personales</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pasos</h3>
+        <ul class="check">
+          <li><strong>ChatGPT:</strong> pruebas en modo desarrollador en S3, envío desde la cuenta de organización verificada de IESE en S5, revisión y lanzamiento.</li>
+          <li><strong>Claude:</strong> pruebas como conector personalizado con la URL de staging en S3, solicitud de inclusión en el directorio en S5.</li>
+          <li><strong>Directrices:</strong> se revisan las de ambas plataformas en S1 y se repasan antes del envío, para que no haya sorpresas en la revisión.</li>
+          <li><strong>Plazos de revisión:</strong> no dependen de ZOOPA ni de IESE. Mientras tanto, la app funciona para quien la añada a mano.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="medicion">
+  <div class="wrap">
+    <div class="sec-n">Sección 12</div>
+    <h2 class="t">Medición y decisión</h2>
+    <div class="tbl"><table>
+      <tr><th>Parámetro UTM</th><th>Valor</th></tr>
+      <tr><td class="lab"><code>utm_source</code></td><td><code>chatgpt</code> o <code>claude</code>, según el cliente que inicia la sesión MCP</td></tr>
+      <tr><td class="lab"><code>utm_medium</code></td><td><code>app</code></td></tr>
+      <tr><td class="lab"><code>utm_campaign</code></td><td><code>orientador-programas</code></td></tr>
+      <tr><td class="lab"><code>utm_content</code></td><td><code>&lt;programa&gt;-&lt;programa|solicitar&gt;</code>, por ejemplo <code>emba-madrid-solicitar</code></td></tr>
+    </table></div>
+
+    <h3>Indicadores del informe a las 4 semanas</h3>
+    <div class="facts">
+      <div class="fact"><b>Uso</b>Llamadas por herramienta y por semana, por plataforma e idioma.</div>
+      <div class="fact"><b>Interés</b>Programas más recomendados, comparados y consultados por plazos.</div>
+      <div class="fact"><b>Tráfico</b>Clics a iese.edu y sesiones en GA4 con origen en la app, por programa.</div>
+      <div class="fact"><b>Conversión</b>Solicitudes iniciadas desde la app, si IESE tiene ese evento en GA4.</div>
+      <div class="fact"><b>Calidad</b>Errores, latencia y preguntas que no activaron la app.</div>
+      <div class="fact"><b>Datos</b>Cambios validados por Admisiones y tiempo hasta que llegan a la app.</div>
+    </div>
+    <div class="box dec"><b class="k">Regla de decisión</b>En la semana 1 se fijan tres umbrales: usos semanales, clics a iese.edu y solicitudes iniciadas. Si se superan, se presupuesta la vuelta 2. Si no, se revisa qué falla (descubrimiento, utilidad o datos) antes de invertir más. Como referencia, el MCP que hicimos para Trioteca recibe unos 1.300 usos semanales solo en Claude.</div>
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="equipo">
+  <div class="wrap">
+    <div class="sec-n">Sección 13</div>
+    <h2 class="t">Equipo, responsabilidades y forma de trabajar</h2>
+    <div class="tbl"><table class="raci">
+      <tr><th>Actividad</th><th>ZOOPA</th><th>Comunicación</th><th>Admisiones</th><th>IT</th><th>Legal</th><th>Dirección</th></tr>
+      <tr><td class="lab">Alcance y umbrales</td><td>R</td><td>A</td><td>C</td><td>I</td><td>I</td><td>C</td></tr>
+      <tr><td class="lab">Pesos del motor</td><td>R</td><td>C</td><td>C</td><td>·</td><td>·</td><td>A</td></tr>
+      <tr><td class="lab">Datos de programas</td><td>R</td><td>I</td><td>A</td><td>·</td><td>·</td><td>·</td></tr>
+      <tr><td class="lab">Desarrollo y pruebas</td><td>A/R</td><td>I</td><td>C</td><td>C</td><td>·</td><td>·</td></tr>
+      <tr><td class="lab">Nombre, icono y textos</td><td>R</td><td>A</td><td>C</td><td>·</td><td>·</td><td>I</td></tr>
+      <tr><td class="lab">Dominio y DNS</td><td>C</td><td>I</td><td>·</td><td>A/R</td><td>·</td><td>·</td></tr>
+      <tr><td class="lab">Privacidad y términos</td><td>C</td><td>I</td><td>·</td><td>C</td><td>A/R</td><td>·</td></tr>
+      <tr><td class="lab">Envío a plataformas</td><td>R</td><td>A</td><td>I</td><td>I</td><td>C</td><td>I</td></tr>
+      <tr><td class="lab">Decisión de vuelta 2</td><td>C</td><td>R</td><td>C</td><td>I</td><td>·</td><td>A</td></tr>
+    </table></div>
+    <p class="note">R: lo hace · A: aprueba · C: se le consulta · I: se le informa.</p>
+
+    <h3>Equipo de ZOOPA</h3>
+    <div class="tbl"><table>
+      <tr><th>Perfil</th><th>Responsabilidad en el MVP</th></tr>
+      <tr><td class="lab">Dirección estratégica</td><td>Alcance, lógica de recomendación y aprobaciones con Dirección de IESE (Carlos Ortet)</td></tr>
+      <tr><td class="lab">Gestión de proyecto</td><td>Reunión semanal, validaciones, riesgos, material de la ficha y envíos</td></tr>
+      <tr><td class="lab">Backend y DevOps</td><td>Worker, datos, sincronización, motor, herramientas, seguridad y despliegue</td></tr>
+      <tr><td class="lab">Frontend</td><td>Widget, estados, idiomas y accesibilidad</td></tr>
+      <tr><td class="lab">Diseño UX/UI</td><td>Vistas, icono y capturas</td></tr>
+      <tr><td class="lab">Contenidos</td><td>Hoja de datos, textos de la app y guía de Admisiones</td></tr>
+      <tr><td class="lab">QA</td><td>Casos dorados, invocación, carga y regresión</td></tr>
+      <tr><td class="lab">Analítica</td><td>UTM, eventos, GA4 e informe de uso</td></tr>
+    </table></div>
+
+    <h3>Ritmo</h3>
+    <ul class="check">
+      <li><strong>Reunión semanal</strong> de 30 minutos con IESE, los lunes: hito de la semana anterior, bloqueos y validaciones pendientes.</li>
+      <li><strong>Canal compartido</strong> para dudas del día a día, con respuesta en 24 horas laborables.</li>
+      <li><strong>Validaciones de IESE</strong> en un máximo de 5 días laborables. Si se retrasan, el calendario se mueve lo mismo.</li>
+      <li><strong>Demo en staging</strong> al final de cada semana, con enlace para que IESE pruebe cuando quiera.</li>
+      <li><strong>Registro de decisiones</strong> en el repositorio: qué se decidió, quién y cuándo.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="riesgos">
+  <div class="wrap">
+    <div class="sec-n">Sección 14</div>
+    <h2 class="t">Riesgos y cómo los cubrimos</h2>
+    <div class="tbl"><table>
+      <tr><th>Riesgo</th><th>Prob.</th><th>Impacto</th><th>Respuesta</th></tr>
+      <tr><td class="lab">La web de IESE se contradice en fechas o duraciones</td><td>Alta</td><td>Medio</td><td>Avisos visibles al candidato y decisión de Admisiones en la hoja; nada se inventa</td></tr>
+      <tr><td class="lab">Admisiones no llega a validar a tiempo</td><td>Media</td><td>Alto</td><td>Solo la familia MBA se valida en el MVP; el resto sale con fuente y fecha</td></tr>
+      <tr><td class="lab">Retraso o rechazo en la revisión de una plataforma</td><td>Media</td><td>Alto</td><td>Directrices revisadas en S1 y S4; una ronda de correcciones incluida; lanzamiento por separado en cada plataforma</td></tr>
+      <tr><td class="lab">La plataforma no sugiere la app</td><td>Media</td><td>Alto</td><td>Descripciones probadas con 100 preguntas; enlace directo para comunicar desde iese.edu y redes</td></tr>
+      <tr><td class="lab">El DNS de IESE llega tarde</td><td>Media</td><td>Medio</td><td>Se pide en S1; si en S4 no está, se decide con IESE si se envía con un dominio provisional</td></tr>
+      <tr><td class="lab">Cuentas de desarrollador sin verificar</td><td>Media</td><td>Alto</td><td>Se crean en S0; la verificación de organización puede tardar días</td></tr>
+      <tr><td class="lab">El modelo añade información que no viene de la app</td><td>Media</td><td>Medio</td><td>Respuestas con fuente y aviso; descripciones que piden no presentar nada como oficial</td></tr>
+      <tr><td class="lab">Un dato cambia en iese.edu después del lanzamiento</td><td>Alta</td><td>Medio</td><td>Admisiones lo corrige en la hoja; llega en menos de 20 minutos</td></tr>
+      <tr><td class="lab">Dependencia de Cloudflare</td><td>Baja</td><td>Medio</td><td>Motor sin dependencias; esquema compatible con PostgreSQL; migración posible a la infraestructura de IESE</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="cierre">
+  <div class="wrap">
+    <div class="sec-n">Sección 15</div>
+    <h2 class="t">Definición de terminado, entregables y decisiones pendientes</h2>
+    <div class="cols">
+      <div>
+        <h3>Una tarea está terminada cuando…</h3>
+        <ul class="check">
+          <li>Cumple su criterio de aceptación en staging</li>
+          <li>Tiene pruebas y todas pasan, incluidos los casos dorados</li>
+          <li>Funciona en ChatGPT y en Claude</li>
+          <li>Sus textos existen en los 5 idiomas</li>
+          <li>Está documentada si cambia algo para Admisiones o para operación</li>
+          <li>Otra persona del equipo la ha revisado</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Entregables del MVP</h3>
+        <ul class="check">
+          <li>App publicada (o enviada) en ChatGPT y en Claude</li>
+          <li>Repositorio con código, pruebas y CI, propiedad de IESE o con acceso de IESE</li>
+          <li>Hoja de datos con la familia MBA validada</li>
+          <li>Guía de Admisiones, README y guía de operación</li>
+          <li>Informe en GA4 y plantilla del informe de uso</li>
+          <li>Informe de uso a las 4 semanas con propuesta de vuelta 2</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Decisiones que IESE toma en la semana 1</h3>
+    <div class="tbl"><table>
+      <tr><th>#</th><th>Decisión</th><th>Propuesta de ZOOPA</th></tr>
+      <tr><td class="lab">D1</td><td>Titular de las cuentas de Cloudflare, OpenAI y Anthropic</td><td>IESE, con ZOOPA como colaborador con permisos limitados</td></tr>
+      <tr><td class="lab">D2</td><td>Dominio de la app</td><td><code>orientador.iese.edu</code></td></tr>
+      <tr><td class="lab">D3</td><td>Lista de programas de grado del MVP</td><td>Familia MBA validada y el resto con fuente y fecha</td></tr>
+      <tr><td class="lab">D4</td><td>Pesos y criterios del encaje</td><td>Los de la sección 6.1</td></tr>
+      <tr><td class="lab">D5</td><td>Umbrales de la vuelta 2</td><td>Se proponen en el kick-off con la referencia de Trioteca</td></tr>
+      <tr><td class="lab">D6</td><td>Propiedad del repositorio</td><td>Organización de GitHub de IESE, o de ZOOPA con traspaso al cierre</td></tr>
+      <tr><td class="lab">D7</td><td>Correo de soporte y página de privacidad</td><td>Buzón de Admisiones y página en iese.edu revisada por Legal</td></tr>
+    </table></div>
+  </div>
+</section>
+
+</main>
+<footer><div class="wrap"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 127.9" role="img" aria-label="ZOOPA" fill="currentColor"> <g> <path d="M126.9,43.9H94V29.7h57.7v14.2L116.1,84h38.1v14.2H91.3V84L126.9,43.9z"/> <path d="M164.6,49.1c1.7-4.5,4.1-8.2,7.1-11.4c3.1-3.1,6.8-5.6,11.1-7.3s9.2-2.6,14.5-2.6s10.3,0.9,14.6,2.6 c4.4,1.7,8.1,4.1,11.2,7.3c3.1,3.1,5.5,6.9,7.1,11.4c1.7,4.5,2.5,9.4,2.5,14.9s-0.8,10.4-2.5,14.8s-4.1,8.2-7.1,11.3 c-3.1,3.1-6.8,5.5-11.2,7.2s-9.2,2.5-14.6,2.5s-10.2-0.8-14.5-2.5s-8-4.1-11.1-7.2s-5.5-6.9-7.1-11.3c-1.7-4.4-2.5-9.3-2.5-14.8 S162.9,53.6,164.6,49.1z M181.7,72c0.5,2.6,1.4,4.9,2.7,7s3,3.7,5.1,5c2.1,1.2,4.8,1.9,7.9,1.9c3.2,0,5.8-0.6,8-1.9 c2.2-1.2,3.9-2.9,5.2-5s2.2-4.4,2.7-7s0.8-5.3,0.8-8c0-2.7-0.3-5.4-0.8-8.1c-0.5-2.6-1.4-5-2.7-7s-3-3.7-5.2-5s-4.8-1.9-8-1.9 s-5.8,0.6-7.9,1.9c-2.1,1.3-3.8,2.9-5.1,5c-1.3,2-2.2,4.4-2.7,7s-0.8,5.3-0.8,8.1C180.9,66.7,181.1,69.4,181.7,72z"/> <path d="M245.4,49.1c1.7-4.5,4.1-8.2,7.1-11.4c3.1-3.1,6.8-5.6,11.1-7.3c4.3-1.7,9.2-2.6,14.5-2.6 c5.4,0,10.2,0.9,14.6,2.6s8.1,4.1,11.2,7.3c3.1,3.1,5.5,6.9,7.1,11.4c1.7,4.5,2.5,9.4,2.5,14.9s-0.8,10.4-2.5,14.8 s-4.1,8.2-7.1,11.3c-3.1,3.1-6.8,5.5-11.2,7.2c-4.4,1.7-9.2,2.5-14.6,2.5s-10.2-0.8-14.5-2.5s-8-4.1-11.1-7.2s-5.5-6.9-7.1-11.3 c-1.7-4.4-2.5-9.3-2.5-14.8S243.7,53.6,245.4,49.1z M262.5,72c0.5,2.6,1.4,4.9,2.7,7c1.3,2.1,3,3.7,5.1,5c2.1,1.2,4.8,1.9,7.9,1.9 s5.8-0.6,8-1.9c2.2-1.2,3.9-2.9,5.2-5c1.3-2.1,2.2-4.4,2.7-7s0.8-5.3,0.8-8c0-2.7-0.3-5.4-0.8-8.1c-0.5-2.6-1.4-5-2.7-7 c-1.3-2-3-3.7-5.2-5s-4.8-1.9-8-1.9s-5.8,0.6-7.9,1.9c-2.1,1.3-3.8,2.9-5.1,5c-1.3,2-2.2,4.4-2.7,7s-0.8,5.3-0.8,8.1 C261.7,66.7,261.9,69.4,262.5,72z"/> <path d="M343.7,29.7v8.7h0.3c2.3-3.7,5.2-6.4,8.7-8.1c3.5-1.7,7.4-2.5,11.6-2.5c5.4,0,10,1,13.9,3s7.1,4.7,9.7,8.1 s4.5,7.3,5.7,11.7c1.2,4.5,1.9,9.1,1.9,14c0,4.6-0.6,9-1.9,13.2c-1.2,4.2-3.1,8-5.6,11.2c-2.5,3.3-5.6,5.9-9.4,7.8 c-3.7,1.9-8.1,2.9-13.2,2.9c-4.2,0-8.1-0.9-11.7-2.6s-6.5-4.3-8.8-7.6h-0.3V122h-18.8V29.7H343.7z M368.1,84c2.1-1.2,3.7-2.8,5-4.8 s2.2-4.3,2.7-6.9s0.8-5.3,0.8-8.1c0-2.7-0.3-5.4-0.9-8.1c-0.6-2.6-1.5-5-2.8-7.1s-3-3.7-5.1-5s-4.6-1.9-7.6-1.9 c-3.1,0-5.7,0.6-7.7,1.9c-2.1,1.3-3.7,2.9-5,5c-1.3,2-2.2,4.4-2.7,7s-0.8,5.4-0.8,8.2c0,2.7,0.3,5.4,0.9,8.1c0.6,2.6,1.5,5,2.8,6.9 c1.3,2,3,3.6,5.1,4.8c2.1,1.2,4.7,1.9,7.7,1.9C363.4,85.8,366,85.2,368.1,84z"/> <path d="M405.8,50.8c0.3-4.4,1.4-8.1,3.3-11c1.9-2.9,4.4-5.2,7.4-7s6.4-3,10.1-3.8c3.7-0.7,7.5-1.1,11.3-1.1 c3.4,0,6.9,0.2,10.4,0.7s6.7,1.4,9.7,2.8c2.9,1.4,5.3,3.4,7.1,5.9c1.9,2.5,2.8,5.8,2.8,10v35.6c0,3.1,0.2,6,0.5,8.9 c0.4,2.8,1,4.9,1.9,6.3h-19c-0.4-1.1-0.6-2.1-0.9-3.2c-0.2-1.1-0.4-2.2-0.5-3.4c-3,3.1-6.5,5.2-10.6,6.5c-4.1,1.2-8.2,1.9-12.4,1.9 c-3.3,0-6.3-0.4-9.1-1.2c-2.8-0.8-5.3-2-7.4-3.7s-3.8-3.8-5-6.3c-1.2-2.6-1.8-5.6-1.8-9.1c0-3.9,0.7-7.1,2-9.6 c1.4-2.5,3.1-4.5,5.3-6c2.2-1.5,4.6-2.6,7.4-3.4c2.8-0.7,5.6-1.3,8.4-1.8c2.8-0.4,5.6-0.8,8.3-1.1c2.7-0.3,5.2-0.7,7.3-1.2 c2.1-0.5,3.8-1.3,5-2.3s1.8-2.5,1.7-4.4c0-2-0.3-3.6-1-4.8s-1.5-2.1-2.6-2.8s-2.4-1.1-3.8-1.3c-1.5-0.2-3-0.3-4.7-0.3 c-3.7,0-6.6,0.8-8.7,2.4c-2.1,1.6-3.4,4.2-3.7,7.9h-18.7V50.8z M449.2,64.6c-0.8,0.7-1.8,1.3-3,1.7c-1.2,0.4-2.5,0.7-3.8,1 c-1.4,0.3-2.8,0.5-4.3,0.7s-3,0.4-4.5,0.7c-1.4,0.3-2.8,0.6-4.2,1.1c-1.4,0.4-2.6,1-3.6,1.8s-1.8,1.7-2.4,2.8 c-0.6,1.1-0.9,2.6-0.9,4.4c0,1.7,0.3,3.1,0.9,4.2s1.5,2.1,2.5,2.7c1.1,0.7,2.3,1.1,3.7,1.4c1.4,0.3,2.9,0.4,4.4,0.4 c3.7,0,6.6-0.6,8.6-1.9c2-1.2,3.5-2.7,4.5-4.4c1-1.7,1.6-3.5,1.8-5.2c0.2-1.8,0.3-3.2,0.3-4.2V64.6z"/> </g> <rect x="23.2" y="54.3" width="57.5" height="17.6"/> </svg></span><div class="row"><div><a href="https://zoopa.es">zoopa.es</a> · carlos.ortet@zoopa.es · <a href="https://498advance.com">498advance.com</a></div><div>Plan de desarrollo del MVP · Borrador V1 · 8 de diciembre de 2026 · Confidencial · Preparado para IESE Business School por ZOOPA</div></div></div></footer>
+</body>
+</html>
